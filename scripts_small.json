@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Backup System",
+    "path": "scripts/echo.py",
+    "args": ["--full", "--compress"]
+  },
+  {
+    "name": "Start Server",
+    "path": "scripts/echo.py",
+    "args": ["--port", "8080"]
+  },
+  {
+    "name": "Clean Temp",
+    "path": "scripts/echo.py",
+    "args": [""]
+  },
+  {
+    "name": "Deploy App",
+    "path": "scripts/echo.py",
+    "args": ["--env", "prod", "--force"]
+  }
+]

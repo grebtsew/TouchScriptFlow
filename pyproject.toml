@@ -1,0 +1,9 @@
+[project]
+name = "touchscriptflow"
+version = "0.1.0"
+description = "Creates a user-friendly gui for running various scripts in touch displays."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "customtkinter>=5.2.2",
+]

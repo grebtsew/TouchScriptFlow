@@ -1,2 +1,20 @@
 # TouchScriptFlow
-A touch-friendly interface for running various scripts.
+
+A touch-friendly interface for running various scripts. Creates a user-friendly gui for running various scripts in touch displays.
+
+# Setup
+Install uv and run this:
+```
+uv sync
+uv run python main.py
+```
+
+# Demo
+See demo below, illustrating the example scripts.json file and one script running.
+![./docs/demo.png](./docs/demo.png)
+
+# License 
+See [License](./LICENSE).
+
+# Contributing
+Code formatted using Black.
