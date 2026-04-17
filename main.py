@@ -164,7 +164,7 @@ class App(ctk.CTk):
         CARD_W = 240
         CARD_H = 170
         scale = min(CARD_W, CARD_H) / 240
-        scale *= 1.5
+        scale *= 1.4
 
         for c in range(cols):
             self.grid.grid_columnconfigure(c, weight=1)

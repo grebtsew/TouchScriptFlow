@@ -2,10 +2,13 @@
 
 A touch-friendly interface for running various scripts. Creates a user-friendly gui for running various scripts in touch displays.
 
-# Setup
+# How to run it:
 Install uv and run this:
-```
+```bash
+# 1. Sync packages
 uv sync
+# 2. Update scripts i ./scripts.json
+# 3. Run app
 uv run python main.py
 ```
 
