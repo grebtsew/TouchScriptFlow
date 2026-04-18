@@ -1,0 +1,12 @@
+{
+    "colors": {
+      "border_idle": "#1f2a3a",
+      "border_run": "#ff4043",
+      "border_abort": "#ef4444",
+      "card_bg": "#0e1420",
+      "app_bg": "#05070d",
+      "log_bg": "#0a0f18",
+      "log_text": "#9ca3af",
+      "status_idle": "#64748b"
+    }
+  }

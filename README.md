@@ -16,6 +16,9 @@ uv run python main.py
 See demo below, illustrating the example scripts.json file and one script running.
 ![./docs/demo.png](./docs/demo.png)
 
+# Releases
+Grab latest releases in releases! Note that the .exe file wants a settings.json and a scritps.json file in the same folder to run.
+
 # License 
 See [License](./LICENSE).
 

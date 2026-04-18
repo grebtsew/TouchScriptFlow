@@ -47,17 +47,17 @@
 
   {
     "name": "BAT File",
-    "path": "scripts/test.bat",
+    "path": "scripts/echo.bat",
     "args": []
   },
   {
     "name": "SH File",
-    "path": "scripts/test.sh",
+    "path": "scripts/echo.sh",
     "args": []
   },
   {
     "name": "PS1 File",
-    "path": "scripts/test.ps1",
+    "path": "scripts/echo.ps1",
     "args": ["-env", "prod"]
   }
 ]

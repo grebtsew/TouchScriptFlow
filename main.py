@@ -12,6 +12,15 @@ ctk.set_default_color_theme("blue")
 
 
 # -----------------------------
+# LOAD SETTINGS
+# -----------------------------
+with open("settings.json", "r", encoding="utf-8") as f:
+    SETTINGS = json.load(f)
+
+COL = SETTINGS["colors"]
+
+
+# -----------------------------
 # ICONS + COLORS
 # -----------------------------
 ICONS = [
@@ -117,9 +126,9 @@ COLORS = [
 ]
 
 
-BORDER_IDLE = "#1f2a3a"
-BORDER_RUN = "#ff4043"
-BORDER_ABORT = "#ef4444"
+BORDER_IDLE = COL["border_idle"]
+BORDER_RUN = COL["border_run"]
+BORDER_ABORT = COL["border_abort"]
 
 
 with open("scripts.json", "r", encoding="utf-8") as f:
@@ -129,25 +138,30 @@ with open("scripts.json", "r", encoding="utf-8") as f:
 class App(ctk.CTk):
     def __init__(self):
         super().__init__()
+
         self.log_box = ctk.CTkTextbox(
-            self, height=120, fg_color="#0a0f18", text_color="#9ca3af", corner_radius=0
+            self,
+            height=120,
+            fg_color=COL["log_bg"],
+            text_color=COL["log_text"],
+            corner_radius=0,
         )
         self.log_box.pack(fill="x", side="bottom")
         self.log_box.insert("end", "Log ready...\n")
         self.log_box.configure(state="disabled")
+
         self.geometry("1100x750")
         self.title("")
-        self.configure(fg_color="#05070d")
+        self.configure(fg_color=COL["app_bg"])
 
         self.processes = {}
 
-        self.grid = ctk.CTkFrame(self, fg_color="#05070d")
+        self.grid = ctk.CTkFrame(self, fg_color=COL["app_bg"])
         self.grid.pack(fill="both", expand=True)
 
         self.build()
         self.after(100, self.maximize_window)
 
-        
     def maximize_window(self):
         if platform.system() == "Windows":
             self.state("zoomed")
@@ -171,8 +185,6 @@ class App(ctk.CTk):
 
         CARD_W = 240
         CARD_H = 170
-        scale = min(CARD_W, CARD_H) / 240
-        scale *= 1
 
         for c in range(cols):
             self.grid.grid_columnconfigure(c, weight=1)
@@ -189,40 +201,77 @@ class App(ctk.CTk):
                 width=CARD_W,
                 height=CARD_H,
                 corner_radius=18,
-                fg_color="#0e1420",
+                fg_color=COL["card_bg"],
                 border_width=2,
                 border_color=BORDER_IDLE,
             )
             card.grid(row=i // cols, column=i % cols, padx=5, pady=5, sticky="nsew")
             card.grid_propagate(False)
 
-            # 🔥 CENTER CONTAINER
+            # -----------------------------
+            # CONTENT (fills card)
+            # -----------------------------
             content = ctk.CTkFrame(card, fg_color="transparent")
-            content.place(relx=0.5, rely=0.5, anchor="center")
+            content.pack(expand=True, fill="both", padx=10, pady=10)
+
+            content.grid_rowconfigure((0, 1, 2), weight=1)
+            content.grid_columnconfigure(0, weight=1)
 
             # ICON
             icon_lbl = ctk.CTkLabel(
-                content, text=icon, font=("Segoe UI", int(28 * scale)), text_color=color
+                content, text=icon, font=("Segoe UI", 28), text_color=color
             )
-            icon_lbl.pack()
+            icon_lbl.grid(row=0, column=0, sticky="s")
 
             # NAME
             name_lbl = ctk.CTkLabel(
                 content,
                 text=name,
-                font=("Segoe UI", int(12 * scale), "bold"),
+                font=("Segoe UI", 12, "bold"),
                 text_color="white",
             )
-            name_lbl.pack()
+            name_lbl.grid(row=1, column=0, sticky="n")
 
             # STATUS
             status_lbl = ctk.CTkLabel(
                 content,
                 text="idle",
-                font=("Segoe UI", int(10 * scale)),
-                text_color="#64748b",
+                font=("Segoe UI", 10),
+                text_color=COL["status_idle"],
             )
-            status_lbl.pack()
+            status_lbl.grid(row=2, column=0, sticky="n")
+
+            # -----------------------------
+            # 🔥 REAL SCALING
+            # -----------------------------
+            def update_scale(event, il=icon_lbl, nl=name_lbl, sl=status_lbl):
+                w = event.width
+                h = event.height
+
+                scale = min(w / 240, h / 170)
+                scale = max(0.5, min(scale, 2.0))
+
+                # 🔥 ICON (lite mindre)
+                il.configure(font=("Segoe UI", int(24 * scale)))
+
+                # 🔥 BREAKPOINT (här styr du beteendet)
+                if w < 80 or h < 80:
+                    # small mode → endast ikon
+                    nl.grid_remove()
+                    sl.grid_remove()
+
+                    il.grid_configure(sticky="nsew")  # centrera helt
+                else:
+                    # normal mode
+                    nl.grid()
+                    sl.grid()
+
+                    il.grid_configure(sticky="s")
+
+                    nl.configure(font=("Segoe UI", int(12 * scale), "bold"))
+                    sl.configure(font=("Segoe UI", int(10 * scale)))
+
+            card.bind("<Configure>", update_scale)
 
             def bind_run(event, s=script, st=status_lbl, c=card, col=color):
                 self.on_click(s["name"], s, st, c, col)
@@ -263,9 +312,6 @@ class App(ctk.CTk):
             proc = None
 
             try:
-                # -----------------------------
-                # INLINE COMMANDS
-                # -----------------------------
                 if path.startswith("cmd:"):
                     cmd = path.replace("cmd:", "", 1)
                     if args:
@@ -277,7 +323,7 @@ class App(ctk.CTk):
                         stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT,
                         text=True,
-                        bufsize=1
+                        bufsize=1,
                     )
 
                 elif path.startswith("ps:"):
@@ -290,7 +336,7 @@ class App(ctk.CTk):
                         stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT,
                         text=True,
-                        bufsize=1
+                        bufsize=1,
                     )
 
                 elif path.startswith("bash:"):
@@ -303,24 +349,18 @@ class App(ctk.CTk):
                         stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT,
                         text=True,
-                        bufsize=1
+                        bufsize=1,
                     )
 
-                # -----------------------------
-                # FILES
-                # -----------------------------
                 else:
                     ext = os.path.splitext(path)[1].lower()
 
                     if ext == ".py":
                         cmd = ["python", path] + args
-
                     elif ext == ".sh":
                         cmd = ["bash", path] + args
-
                     elif ext == ".bat":
                         cmd = [path] + args
-
                     elif ext == ".ps1":
                         cmd = [
                             "powershell",
@@ -339,16 +379,13 @@ class App(ctk.CTk):
                         stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT,
                         text=True,
-                        bufsize=1
+                        bufsize=1,
                     )
 
                 self.processes[name] = proc
 
-                # 🔥 LIVE OUTPUT THREAD
                 threading.Thread(
-                    target=stream_output,
-                    args=(proc,),
-                    daemon=True
+                    target=stream_output, args=(proc,), daemon=True
                 ).start()
 
                 proc.wait()
@@ -363,6 +400,7 @@ class App(ctk.CTk):
                 self.after(0, lambda: self.reset(status_lbl, card))
 
         threading.Thread(target=task, daemon=True).start()
+
     # -----------------------------
     # ABORT
     # -----------------------------
@@ -383,7 +421,7 @@ class App(ctk.CTk):
     # RESET
     # -----------------------------
     def reset(self, status_lbl, card):
-        status_lbl.configure(text="idle", text_color="#64748b")
+        status_lbl.configure(text="idle", text_color=COL["status_idle"])
         card.configure(border_color=BORDER_IDLE)
 
 
