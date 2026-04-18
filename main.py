@@ -205,41 +205,38 @@ class App(ctk.CTk):
                 border_width=2,
                 border_color=BORDER_IDLE,
             )
-            card.grid(row=i // cols, column=i % cols, padx=5, pady=5, sticky="nsew")
+            card.grid(row=i // cols, column=i % cols, padx=4, pady=4, sticky="nsew")
             card.grid_propagate(False)
 
             # -----------------------------
             # CONTENT (fills card)
             # -----------------------------
             content = ctk.CTkFrame(card, fg_color="transparent")
-            content.pack(expand=True, fill="both", padx=10, pady=10)
+            content.pack(expand=True, fill="both", padx=6, pady=6)
 
-            content.grid_rowconfigure((0, 1, 2), weight=1)
-            content.grid_columnconfigure(0, weight=1)
+            inner = ctk.CTkFrame(content, fg_color="transparent")
+            inner.place(relx=0.5, rely=0.5, anchor="center")
 
-            # ICON
             icon_lbl = ctk.CTkLabel(
-                content, text=icon, font=("Segoe UI", 28), text_color=color
+                inner, text=icon, font=("Segoe UI", 38), text_color=color
             )
-            icon_lbl.grid(row=0, column=0, sticky="s")
+            icon_lbl.pack()
 
-            # NAME
             name_lbl = ctk.CTkLabel(
-                content,
+                inner,
                 text=name,
                 font=("Segoe UI", 12, "bold"),
                 text_color="white",
             )
-            name_lbl.grid(row=1, column=0, sticky="n")
+            name_lbl.pack()
 
-            # STATUS
             status_lbl = ctk.CTkLabel(
-                content,
+                inner,
                 text="idle",
                 font=("Segoe UI", 10),
                 text_color=COL["status_idle"],
             )
-            status_lbl.grid(row=2, column=0, sticky="n")
+            status_lbl.pack(pady=(0, 0))
 
             # -----------------------------
             # 🔥 REAL SCALING
@@ -249,25 +246,18 @@ class App(ctk.CTk):
                 h = event.height
 
                 scale = min(w / 240, h / 170)
-                scale = max(0.5, min(scale, 2.0))
+                scale = max(0.5, min(scale, 4.0))
 
-                # 🔥 ICON (lite mindre)
-                il.configure(font=("Segoe UI", int(24 * scale)))
+                il.configure(font=("Segoe UI", int(34 * scale)))
 
-                # 🔥 BREAKPOINT (här styr du beteendet)
                 if w < 80 or h < 80:
-                    # small mode → endast ikon
-                    nl.grid_remove()
-                    sl.grid_remove()
-
-                    il.grid_configure(sticky="nsew")  # centrera helt
+                    nl.pack_forget()
+                    sl.pack_forget()
+                    il.configure(font=("Segoe UI", int(34 * scale)))
                 else:
-                    # normal mode
-                    nl.grid()
-                    sl.grid()
-
-                    il.grid_configure(sticky="s")
-
+                    il.pack()
+                    nl.pack()
+                    sl.pack(pady=(0, 0))
                     nl.configure(font=("Segoe UI", int(12 * scale), "bold"))
                     sl.configure(font=("Segoe UI", int(10 * scale)))
 
