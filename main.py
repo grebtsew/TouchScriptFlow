@@ -145,6 +145,14 @@ class App(ctk.CTk):
         self.grid.pack(fill="both", expand=True)
 
         self.build()
+        self.after(100, self.maximize_window)
+
+        
+    def maximize_window(self):
+        if platform.system() == "Windows":
+            self.state("zoomed")
+        else:
+            self.attributes("-zoomed", True)
 
     def log(self, msg):
         print(f"[LAUNCHER] {msg}", flush=True)
@@ -164,7 +172,7 @@ class App(ctk.CTk):
         CARD_W = 240
         CARD_H = 170
         scale = min(CARD_W, CARD_H) / 240
-        scale *= 1.4
+        scale *= 1
 
         for c in range(cols):
             self.grid.grid_columnconfigure(c, weight=1)
@@ -241,48 +249,120 @@ class App(ctk.CTk):
         status_lbl.configure(text="running...")
         card.configure(border_color=BORDER_RUN)
 
+        def stream_output(proc):
+            for line in proc.stdout:
+                if line:
+                    self.log(f"[{name}] {line.rstrip()}")
+
         def task():
             path = script["path"]
             args = script.get("args", [])
 
-            ext = os.path.splitext(path)[1].lower()
+            self.log(f"▶ START: {name} | args: {args}")
 
-            if ext == ".py":
-                cmd = ["python", path] + args
+            proc = None
 
-            elif ext == ".sh":
-                cmd = ["bash", path] + args
+            try:
+                # -----------------------------
+                # INLINE COMMANDS
+                # -----------------------------
+                if path.startswith("cmd:"):
+                    cmd = path.replace("cmd:", "", 1)
+                    if args:
+                        cmd += " " + " ".join(args)
 
-            elif ext == ".bat":
-                # batch tar args direkt
-                cmd = [path] + args
+                    proc = subprocess.Popen(
+                        cmd,
+                        shell=True,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        bufsize=1
+                    )
 
-            elif ext == ".ps1":
-                # ⚡ PowerShell kräver att args skickas efter -File
-                cmd = [
-                    "powershell",
-                    "-NoProfile",
-                    "-ExecutionPolicy",
-                    "Bypass",
-                    "-File",
-                    path,
-                    *args,
-                ]
-            else:
-                cmd = [path] + args
+                elif path.startswith("ps:"):
+                    cmd = path.replace("ps:", "", 1)
+                    if args:
+                        cmd += " " + " ".join(args)
 
-            self.log(f"▶ START: {name} | args: {script.get('args', [])}")
-            proc = subprocess.Popen(cmd)
-            self.processes[name] = proc
+                    proc = subprocess.Popen(
+                        ["powershell", "-NoProfile", "-Command", cmd],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        bufsize=1
+                    )
 
-            proc.wait()
-            self.log(f"✔ DONE: {name}")
+                elif path.startswith("bash:"):
+                    cmd = path.replace("bash:", "", 1)
+                    if args:
+                        cmd += " " + " ".join(args)
 
-            self.processes.pop(name, None)
-            self.after(0, lambda: self.reset(status_lbl, card))
+                    proc = subprocess.Popen(
+                        ["bash", "-c", cmd],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        bufsize=1
+                    )
+
+                # -----------------------------
+                # FILES
+                # -----------------------------
+                else:
+                    ext = os.path.splitext(path)[1].lower()
+
+                    if ext == ".py":
+                        cmd = ["python", path] + args
+
+                    elif ext == ".sh":
+                        cmd = ["bash", path] + args
+
+                    elif ext == ".bat":
+                        cmd = [path] + args
+
+                    elif ext == ".ps1":
+                        cmd = [
+                            "powershell",
+                            "-NoProfile",
+                            "-ExecutionPolicy",
+                            "Bypass",
+                            "-File",
+                            path,
+                            *args,
+                        ]
+                    else:
+                        cmd = [path] + args
+
+                    proc = subprocess.Popen(
+                        cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        bufsize=1
+                    )
+
+                self.processes[name] = proc
+
+                # 🔥 LIVE OUTPUT THREAD
+                threading.Thread(
+                    target=stream_output,
+                    args=(proc,),
+                    daemon=True
+                ).start()
+
+                proc.wait()
+
+                self.log(f"✔ DONE: {name}")
+
+            except Exception as e:
+                self.log(f"❌ ERROR: {name} | {e}")
+
+            finally:
+                self.processes.pop(name, None)
+                self.after(0, lambda: self.reset(status_lbl, card))
 
         threading.Thread(target=task, daemon=True).start()
-
     # -----------------------------
     # ABORT
     # -----------------------------

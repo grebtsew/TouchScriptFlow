@@ -1,22 +1,63 @@
 [
   {
-    "name": "Backup System",
+    "name": "Python Script",
     "path": "scripts/echo.py",
     "args": ["--full", "--compress"]
   },
   {
-    "name": "Start Server",
+    "name": "Python Server Args",
     "path": "scripts/echo.py",
     "args": ["--port", "8080"]
   },
   {
-    "name": "Clean Temp",
+    "name": "Python Empty Args",
     "path": "scripts/echo.py",
-    "args": [""]
+    "args": []
+  },
+
+  {
+    "name": "CMD Inline Echo",
+    "path": "cmd:echo Hello from CMD"
   },
   {
-    "name": "Deploy App",
-    "path": "scripts/echo.py",
-    "args": ["--env", "prod", "--force"]
+    "name": "CMD With Args",
+    "path": "cmd:echo Deploying",
+    "args": ["prod", "force"]
+  },
+
+  {
+    "name": "PowerShell Inline",
+    "path": "ps:Write-Host Hello from PowerShell"
+  },
+  {
+    "name": "PowerShell With Args",
+    "path": "ps:Write-Host Deploy",
+    "args": ["prod", "force"]
+  },
+
+  {
+    "name": "Bash Inline",
+    "path": "bash:echo Hello from Bash"
+  },
+  {
+    "name": "Bash With Args",
+    "path": "bash:echo Deploy",
+    "args": ["prod", "force"]
+  },
+
+  {
+    "name": "BAT File",
+    "path": "scripts/test.bat",
+    "args": []
+  },
+  {
+    "name": "SH File",
+    "path": "scripts/test.sh",
+    "args": []
+  },
+  {
+    "name": "PS1 File",
+    "path": "scripts/test.ps1",
+    "args": ["-env", "prod"]
   }
 ]
