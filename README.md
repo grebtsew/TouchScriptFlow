@@ -17,7 +17,7 @@ See demo below, illustrating the example scripts.json file and one script runnin
 ![./docs/demo.png](./docs/demo.png)
 
 # Releases
-Grab latest releases in releases! Note that the .exe file wants a settings.json and a scritps.json file in the same folder to run.
+Grab latest release! Note that the .exe file wants a settings.json and a scripts.json file in the same folder to run.
 
 # License 
 See [License](./LICENSE).
